@@ -686,7 +686,7 @@ function renderMap(){
   const U=calcU();
   const V=S.find(x=>x.id===view);
   if(V){
-    const NS='[http://www.w3.org/2000/svg',el=(tag,a=](http://www.w3.org/2000/svg',el=(tag,a=){})=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);return e};
+    const NS='http://www.w3.org/2000/svg',el=(tag,a={})=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);return e};
     const svg=el('svg',{viewBox:'0 0 600 600',role:'img','aria-label':t('subMapAria')+' '+V.n}),C=300,n=V.s.length,R=n?185:0,r1=Math.min(34*U,n>1?2*Math.PI*R/n*.36:99);
     const pos=j=>{const a=-Math.PI/2+j*2*Math.PI/n;return[C+R*Math.cos(a),C+R*Math.sin(a)]};
     V.s.forEach((x,j)=>{
