@@ -684,9 +684,14 @@ function renderMap(){
   const m=$('map');
   m.replaceChildren();
   const U=calcU();
+  const NS='http://www.w3.org/2000/svg';
+  const el=(tag,a={})=>{
+    const e=document.createElementNS(NS,tag);
+    for(const k in a)e.setAttribute(k,a[k]);
+    return e;
+  };
   const V=S.find(x=>x.id===view);
   if(V){
-    const NS='http://www.w3.org/2000/svg',el=(tag,a={})=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);return e};
     const svg=el('svg',{viewBox:'0 0 600 600',role:'img','aria-label':t('subMapAria')+' '+V.n}),C=300,n=V.s.length,R=n?185:0,r1=Math.min(34*U,n>1?2*Math.PI*R/n*.36:99);
     const pos=j=>{const a=-Math.PI/2+j*2*Math.PI/n;return[C+R*Math.cos(a),C+R*Math.sin(a)]};
     V.s.forEach((x,j)=>{
@@ -720,6 +725,31 @@ function renderMap(){
     m.append(svg);
     return;
   }
+  if(!S.length){m.append(h('div',{class:'empty'},t('empty')));return}
+  const svg=el('svg',{viewBox:'0 0 600 600',role:'img','aria-label':t('mapAria')});
+  const C=300,R=S.length===1?0:(U>1.15?180:195);
+  svg.append(el('circle',{cx:C,cy:C,r:R||1,fill:'none',stroke:'#2b3250','stroke-dasharray':'3 6'}));
+  const hub=el('g');hub.append(el('circle',{cx:C,cy:C,r:46*U,fill:'#1b2038',stroke:'#e8c46a','stroke-width':2}));
+  const ht=el('text',{x:C,y:C+8*U,'text-anchor':'middle','font-size':26*U,fill:'#e8c46a','font-weight':800});ht.textContent=t('me');hub.append(ht);
+  S.forEach((k,j)=>{const a=-Math.PI/2+j*2*Math.PI/S.length,x=C+R*Math.cos(a),y=C+R*Math.sin(a);
+  svg.append(el('line',{x1:C,y1:C,x2:x,y2:y,stroke:k.id===sel?'#3fd0c9':'#2b3250','stroke-width':2}))});
+  svg.append(hub);
+  S.forEach((k,j)=>{
+    const a=-Math.PI/2+j*2*Math.PI/S.length,x=C+R*Math.cos(a),y=C+R*Math.sin(a),r=S.length<2?48*U:Math.min(48*U,2*Math.PI*R/S.length*.38),cir=2*Math.PI*r,p=lvl(k)/100;
+    const g=el('g',{class:'node',tabindex:0,role:'button','aria-label':k.n+' '+t('lv')+' '+lvl(k)});
+    const go=()=>{sel=k.id;view=k.id;selSub=null;render()};
+    g.addEventListener('click',go);
+    g.addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+    g.append(el('circle',{class:'bd',cx:x,cy:y,r,fill:'#181c2c',stroke:k.id===sel?'#3fd0c9':'#2b3250','stroke-width':3}));
+    g.append(el('circle',{cx:x,cy:y,r,fill:'none',stroke:'#e8c46a','stroke-width':6,'stroke-dasharray':(cir*p)+' '+cir,transform:`rotate(-90 ${x} ${y})`,'stroke-linecap':'round'}));
+    const t1=el('text',{x,y:y-2*U,'text-anchor':'middle','font-size':28*U*r/(48*U)});t1.textContent=k.i;
+    const t2=el('text',{x,y:y+28*U*r/(48*U),'text-anchor':'middle','font-size':16*U*r/(48*U),fill:'#e8c46a','font-weight':800});t2.textContent=t('lv')+' '+lvl(k);
+    g.append(t1,t2);
+    appendWrappedLabel(g,el,k.n,x,y+r+17*U,15*U,'#e9e6da',S.length>6?15:20);
+    svg.append(g);
+  });
+  m.append(svg);
+}
   if(!S.length){m.append(h('div',{class:'empty'},t('empty')));return}
   const NS='http://www.w3.org/2000/svg',el=tag,a='http://www.w3.org/2000/svg',el=(tag,a=){})=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);return e};
   const svg=el('svg',{viewBox:'0 0 600 600',role:'img','aria-label':t('mapAria')});
