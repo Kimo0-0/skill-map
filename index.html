@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>خريطة المهارات</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<link href="[https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap](https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap)" rel="stylesheet">
 <style>
 :root{--bg:#10131f;--panel:#181c2c;--line:#2b3250;--tx:#e9e6da;--mut:#8b90a8;--gold:#e8c46a;--teal:#3fd0c9;--ember:#ff6b4a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
 *{box-sizing:inherit}
@@ -34,7 +34,20 @@ svg{display:block;width:100%;height:auto;max-height:88vh;margin:0 auto}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .row input{flex:1;min-width:140px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0f1220;color:var(--tx);font:inherit}
 .notes-sec{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
-.note-box{width:100%;min-height:110px;resize:vertical;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0f1220;color:var(--tx);font:inherit;font-size:14px;line-height:1.6;margin:8px 0 0}
+.notes-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.tabs{display:flex;gap:6px}
+.tab{padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:#141829;color:var(--mut);font:inherit;font-size:13px;cursor:pointer}
+.tab.act{background:#222842;color:var(--gold);border-color:var(--gold);font-weight:700}
+.note-box{width:100%;min-height:130px;resize:vertical;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0f1220;color:var(--tx);font:inherit;font-size:14px;line-height:1.6}
+.md-pv{min-height:130px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0f1220;color:var(--tx);font-size:14px;line-height:1.7;overflow-wrap:anywhere}
+.md-pv h1,.md-pv h2,.md-pv h3{margin:8px 0 6px;color:var(--gold)}
+.md-pv h1{font-size:20px}.md-pv h2{font-size:17px}.md-pv h3{font-size:15px}
+.md-pv p{margin:6px 0}
+.md-pv ul{margin:6px 0;padding-inline-start:20px}
+.md-pv li{margin:3px 0}
+.md-pv code{background:#1b2038;color:var(--teal);padding:1px 6px;border-radius:6px;font-family:Consolas,monospace;font-size:13px}
+.md-pv pre{background:#141829;border:1px solid var(--line);border-radius:10px;padding:10px 12px;overflow-x:auto;margin:8px 0;direction:ltr;text-align:left}
+.md-pv pre code{background:none;padding:0;color:var(--tx)}
 .note-box:focus,input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 .btn{padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:#222842;color:var(--tx);font:inherit;cursor:pointer}
 .btn.pri{background:var(--gold);color:#241c05;border-color:var(--gold);font-weight:700}
@@ -49,7 +62,7 @@ svg{display:block;width:100%;height:auto;max-height:88vh;margin:0 auto}
 <body>
 <div class="wrap">
   <h1>خريطة مهاراتي</h1>
-  <p class="sub">أنشئ مهاراتك بنفسك، وضع لكل مهارة مهاراتها الصغيرة وسجّل ملاحظاتك أثناء التعلّم.</p>
+  <p class="sub">أنشئ مهاراتك بنفسك، وضع لكل مهارة مهاراتها الصغيرة وسجّل ملاحظاتك بـ Markdown أثناء التعلّم.</p>
   <div class="row">
     <input id="ic" value="⭐" maxlength="4" aria-label="أيقونة المهارة" style="flex:none;min-width:0;width:64px;text-align:center;font-size:20px">
     <input id="q" type="text" placeholder="اكتب اسم مهارة جديدة تبدأ تتعلمها…" maxlength="60" autocomplete="off" style="font-size:16px">
@@ -70,7 +83,7 @@ svg{display:block;width:100%;height:auto;max-height:88vh;margin:0 auto}
 </div>
 <div class="toast" id="toast"></div>
 <script>
-let S=[],sel=null,view=null,selSub=null;
+let S=[],sel=null,view=null,selSub=null,noteMode='edit';
 const mx=x=>Math.max(1,parseInt(x.max,10)||1);
 function cv(x){
   const m=mx(x);
@@ -148,6 +161,51 @@ function create(){
 $('ab').addEventListener('click',create);
 q.addEventListener('keydown',e=>{if(e.key==='Enter')create()});
 
+function escHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function inlineMd(s){
+  let out=escHtml(s);
+  out=out.replace(/`([^`\n]+)`/g,'<code>$1</code>');
+  out=out.replace(/\*\*([^*\n]+)\*\*/g,'<strong>$1</strong>');
+  out=out.replace(/\*([^*\n]+)\*/g,'<em>$1</em>');
+  return out;
+}
+function renderMd(raw){
+  if(!raw||!raw.trim())return '<p class="sub" style="margin:0">لا توجد ملاحظات مكتوبة بعد. انتقل إلى "تعديل" لكتابة شرحك بـ Markdown.</p>';
+  const blocks=raw.replace(/\r\n?/g,'\n').split('\n');
+  let html='',inCode=false,codeLines=[],inList=false;
+  const closeList=()=>{if(inList){html+='</ul>';inList=false}};
+  for(const line of blocks){
+    if(line.trim().startsWith('```')){
+      closeList();
+      if(!inCode){inCode=true;codeLines=[];}
+      else{html+='<pre><code>'+escHtml(codeLines.join('\n'))+'</code></pre>';inCode=false;}
+      continue;
+    }
+    if(inCode){codeLines.push(line);continue;}
+    const hMatch=line.match(/^(#{1,3})\s+(.*)$/);
+    if(hMatch){
+      closeList();
+      const lvlNum=hMatch[1].length;
+      html+='<h'+lvlNum+'>'+inlineMd(hMatch[2])+'</h'+lvlNum+'>';
+      continue;
+    }
+    const liMatch=line.match(/^\s*[-*]\s+(.*)$/);
+    if(liMatch){
+      if(!inList){html+='<ul>';inList=true;}
+      html+='<li>'+inlineMd(liMatch[1])+'</li>';
+      continue;
+    }
+    closeList();
+    if(!line.trim()){html+='<br>';continue;}
+    html+='<p>'+inlineMd(line)+'</p>';
+  }
+  closeList();
+  if(inCode)html+='<pre><code>'+escHtml(codeLines.join('\n'))+'</code></pre>';
+  return html;
+}
+
 function wrapLines(str,maxChars=18){
   const words=str.trim().split(/\s+/).filter(Boolean);
   if(!words.length)return [''];
@@ -165,18 +223,11 @@ function wrapLines(str,maxChars=18){
   if(cur)lines.push(cur);
   return lines;
 }
-
 function appendWrappedLabel(parent,elFn,text,x,y,fontSize,fill,maxChars=18){
   const lines=wrapLines(text,maxChars);
   const lineH=fontSize*1.22;
   lines.forEach((line,idx)=>{
-    const t=elFn('text',{
-      x,
-      y:y+idx*lineH,
-      'text-anchor':'middle',
-      'font-size':fontSize,
-      fill
-    });
+    const t=elFn('text',{x,y:y+idx*lineH,'text-anchor':'middle','font-size':fontSize,fill});
     t.textContent=line;
     parent.append(t);
   });
@@ -302,18 +353,41 @@ function bottomNotes(k){
   const x=selSub;
   if(!x||!k.s.includes(x))return null;
   syncSub(x);
-  const noteArea=h('textarea',{
-    class:'note-box',
-    placeholder:'اكتب شرحاً، ملاحظات، أوامر مهمة، شروط كل مستوى، أو أخطاء وقعت فيها أثناء التعلّم…',
-    'aria-label':'ملاحظات وشرح المهارة الفرعية'
-  },x.notes);
-  noteArea.addEventListener('input',()=>{
-    x.notes=noteArea.value;
-    save();
-  });
+  const editTab=h('button',{
+    type:'button',
+    class:'tab'+(noteMode==='edit'?' act':''),
+    onclick:()=>{noteMode='edit';render();}
+  },'تعديل (Markdown)');
+  const pvTab=h('button',{
+    type:'button',
+    class:'tab'+(noteMode==='preview'?' act':''),
+    onclick:()=>{noteMode='preview';render();}
+  },'معاينة');
+
+  let bodyEl;
+  if(noteMode==='preview'){
+    const pv=h('div',{class:'md-pv'});
+    pv.innerHTML=renderMd(x.notes);
+    bodyEl=pv;
+  }else{
+    const noteArea=h('textarea',{
+      class:'note-box',
+      placeholder:'اكتب شرحك بـ Markdown: # عنوان، **مهم**، - نقطة، `أمر` أو ```كود```…',
+      'aria-label':'محرر Markdown للمهارة الفرعية'
+    },x.notes);
+    noteArea.addEventListener('input',()=>{
+      x.notes=noteArea.value;
+      save();
+    });
+    bodyEl=noteArea;
+  }
+
   return h('div',{class:'notes-sec'},
-    h('div',{class:'sub',style:'margin:0'},'ملاحظات وشرح المهارة الفرعية — '+x.n+':'),
-    noteArea
+    h('div',{class:'notes-hd'},
+      h('span',{class:'sub',style:'margin:0'},'شرح وملاحظات المهارة الفرعية — '+x.n),
+      h('div',{class:'tabs'},editTab,pvTab)
+    ),
+    bodyEl
   );
 }
 
