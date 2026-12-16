@@ -30,8 +30,11 @@ svg{display:block;width:100%;height:auto;max-height:88vh;margin:0 auto}
 .s .ck{width:22px;height:22px;border-radius:50%;border:2px solid var(--mut);flex:none;display:grid;place-items:center;font-size:13px}
 .s.on{border-color:var(--teal);background:#12262b}
 .s.on .ck{background:var(--teal);border-color:var(--teal);color:#06201f}
+.s .badge{margin-inline-start:auto;font-size:12px;color:var(--gold)}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .row input{flex:1;min-width:140px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0f1220;color:var(--tx);font:inherit}
+.note-box{width:100%;min-height:92px;resize:vertical;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0f1220;color:var(--tx);font:inherit;font-size:14px;line-height:1.5;margin:10px 0}
+.note-box:focus,input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 .btn{padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:#222842;color:var(--tx);font:inherit;cursor:pointer}
 .btn.pri{background:var(--gold);color:#241c05;border-color:var(--gold);font-weight:700}
 .btn.del{color:var(--ember)}
@@ -45,7 +48,7 @@ svg{display:block;width:100%;height:auto;max-height:88vh;margin:0 auto}
 <body>
 <div class="wrap">
   <h1>خريطة مهاراتي</h1>
-  <p class="sub">أنشئ مهاراتك بنفسك، وضع لكل مهارة مهاراتها الصغيرة. كل تقدم تحرزه فيها يرفع مستوى المهارة الأساسية.</p>
+  <p class="sub">أنشئ مهاراتك بنفسك، وضع لكل مهارة مهاراتها الصغيرة وسجّل ملاحظاتك أثناء التعلّم.</p>
   <div class="row">
     <input id="ic" value="⭐" maxlength="4" aria-label="أيقونة المهارة" style="flex:none;min-width:0;width:64px;text-align:center;font-size:20px">
     <input id="q" type="text" placeholder="اكتب اسم مهارة جديدة تبدأ تتعلمها…" maxlength="60" autocomplete="off" style="font-size:16px">
@@ -77,6 +80,7 @@ function syncSub(x){
   x.max=mx(x);
   x.v=cv(x);
   x.d=x.v>=x.max?1:0;
+  x.notes=typeof x.notes==='string'?x.notes:'';
 }
 function normState(){
   if(!Array.isArray(S))S=[];
@@ -122,7 +126,7 @@ function toast(m){
 }
 function add(sk){
   if(S.find(x=>x.id===sk.id)){sel=sk.id;render();return}
-  const item={id:sk.id,n:sk.n,i:sk.i,s:(sk.s||[]).map(n=>({n,d:0,v:0,max:1}))};
+  const item={id:sk.id,n:sk.n,i:sk.i,s:(sk.s||[]).map(n=>({n,d:0,v:0,max:1,notes:''}))};
   item.s.forEach(syncSub);
   S.push(item);
   sel=item.id;
@@ -143,18 +147,53 @@ function create(){
 $('ab').addEventListener('click',create);
 q.addEventListener('keydown',e=>{if(e.key==='Enter')create()});
 
+function wrapLines(str,maxChars=18){
+  const words=str.trim().split(/\s+/).filter(Boolean);
+  if(!words.length)return [''];
+  const lines=[];
+  let cur='';
+  for(const w of words){
+    const next=cur?cur+' '+w:w;
+    if(next.length<=maxChars){
+      cur=next;
+    }else{
+      if(cur)lines.push(cur);
+      cur=w;
+    }
+  }
+  if(cur)lines.push(cur);
+  return lines;
+}
+
+function appendWrappedLabel(parent,elFn,text,x,y,fontSize,fill,maxChars=18){
+  const lines=wrapLines(text,maxChars);
+  const lineH=fontSize*1.22;
+  lines.forEach((line,idx)=>{
+    const t=elFn('text',{
+      x,
+      y:y+idx*lineH,
+      'text-anchor':'middle',
+      'font-size':fontSize,
+      fill
+    });
+    t.textContent=line;
+    parent.append(t);
+  });
+}
+
 function calcU(){
   const w=Math.min(600,$('map').clientWidth||600,innerHeight*.88);
   return Math.max(1,Math.min(1.35,600/Math.max(w,300)*.8));
 }
+
 function renderMap(){
   const m=$('map');
   m.replaceChildren();
-  const U=calcU(),cut=s=>{const n=U>1.15?11:16;return s.length>n?s.slice(0,n-1)+'…':s};
+  const U=calcU();
   const V=S.find(x=>x.id===view);
   if(V){
     const NS='http://www.w3.org/2000/svg',el=(t,a={})=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
-    const svg=el('svg',{viewBox:'0 0 600 600',role:'img','aria-label':'خريطة '+V.n}),C=300,n=V.s.length,R=n?200:0,r1=Math.min(36*U,n>1?2*Math.PI*R/n*.4:99);
+    const svg=el('svg',{viewBox:'0 0 600 600',role:'img','aria-label':'خريطة '+V.n}),C=300,n=V.s.length,R=n?185:0,r1=Math.min(34*U,n>1?2*Math.PI*R/n*.36:99);
     const pos=j=>{const a=-Math.PI/2+j*2*Math.PI/n;return[C+R*Math.cos(a),C+R*Math.sin(a)]};
     V.s.forEach((x,j)=>{
       const[X,Y]=pos(j),c=cv(x),mVal=mx(x),isDone=c>=mVal;
@@ -164,23 +203,22 @@ function renderMap(){
     const back=()=>{view=null;selSub=null;render()};
     hub.addEventListener('click',back);
     hub.addEventListener('keydown',e=>{if(e.key==='Enter')back()});
-    hub.append(el('circle',{cx:C,cy:C,r:62*U,fill:'#1b2038',stroke:'#e8c46a','stroke-width':3}));
-    const a1=el('text',{x:C,y:C-4*U,'text-anchor':'middle','font-size':34*U});a1.textContent=V.i;
-    const a2=el('text',{x:C,y:C+30*U,'text-anchor':'middle','font-size':18*U,fill:'#e8c46a','font-weight':800});a2.textContent='Lv '+lvl(V);
+    hub.append(el('circle',{cx:C,cy:C,r:56*U,fill:'#1b2038',stroke:'#e8c46a','stroke-width':3}));
+    const a1=el('text',{x:C,y:C-4*U,'text-anchor':'middle','font-size':32*U});a1.textContent=V.i;
+    const a2=el('text',{x:C,y:C+26*U,'text-anchor':'middle','font-size':17*U,fill:'#e8c46a','font-weight':800});a2.textContent='Lv '+lvl(V);
     hub.append(a1,a2);
     V.s.forEach((x,j)=>{
-      const[X,Y]=pos(j),c=cv(x),mVal=mx(x),isDone=c>=mVal;
+      const[X,Y]=pos(j),c=cv(x),mVal=mx(x),isDone=c>=mVal,hasNote=Boolean((x.notes||'').trim());
       const g=el('g',{class:'node',tabindex:0,role:'button','aria-pressed':isDone?'true':'false','aria-label':x.n});
       const tg=()=>{selSub=x;render()};
       g.addEventListener('click',tg);
       g.addEventListener('keydown',e=>{if(e.key==='Enter')tg()});
       g.append(el('circle',{class:'bd',cx:X,cy:Y,r:r1,fill:isDone?'#12262b':'#181c2c',stroke:selSub===x?'#e8c46a':'#2b3250','stroke-width':4}));
       g.append(el('circle',{cx:X,cy:Y,r:r1,fill:'none',stroke:'#3fd0c9','stroke-width':5,'stroke-dasharray':(6.2832*r1*c/mVal)+' '+(6.2832*r1+1),transform:`rotate(-90 ${X} ${Y})`,'stroke-linecap':'round'}));
-      const t=el('text',{x:X,y:Y+8*U,'text-anchor':'middle','font-size':(mVal>1&&!isDone?19:26)*Math.min(U,r1/30),fill:isDone?'#3fd0c9':'#8b90a8'});
+      const t=el('text',{x:X,y:Y+7*U,'text-anchor':'middle','font-size':(mVal>1&&!isDone?18:24)*Math.min(U,r1/30),fill:isDone?'#3fd0c9':'#8b90a8'});
       t.textContent=isDone?'✓':mVal>1?c+'/'+mVal:'○';
-      const l=el('text',{x:X,y:Y+r1+20*U,'text-anchor':'middle','font-size':15*U,fill:isDone?'#e9e6da':'#8b90a8'});
-      l.textContent=cut(x.n);
-      g.append(t,l);
+      g.append(t);
+      appendWrappedLabel(g,el,(hasNote?'📝 ':'')+x.n,X,Y+r1+16*U,13.5*U,isDone?'#e9e6da':'#8b90a8',n>6?15:20);
       svg.append(g);
     });
     svg.append(hub);
@@ -191,7 +229,7 @@ function renderMap(){
   if(!S.length){m.append(h('div',{class:'empty'},'الخريطة فاضية. اكتب اسم مهارة فوق واضغط إضافة مهارة لتبدأ رحلتك.'));return}
   const NS='http://www.w3.org/2000/svg',el=(t,a={})=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
   const svg=el('svg',{viewBox:'0 0 600 600',role:'img','aria-label':'خريطة المهارات'});
-  const C=300,R=S.length===1?0:(U>1.15?190:205);
+  const C=300,R=S.length===1?0:(U>1.15?180:195);
   svg.append(el('circle',{cx:C,cy:C,r:R||1,fill:'none',stroke:'#2b3250','stroke-dasharray':'3 6'}));
   const hub=el('g');hub.append(el('circle',{cx:C,cy:C,r:46*U,fill:'#1b2038',stroke:'#e8c46a','stroke-width':2}));
   const ht=el('text',{x:C,y:C+8*U,'text-anchor':'middle','font-size':26*U,fill:'#e8c46a','font-weight':800});ht.textContent='أنا';hub.append(ht);
@@ -199,17 +237,17 @@ function renderMap(){
   svg.append(el('line',{x1:C,y1:C,x2:x,y2:y,stroke:k.id===sel?'#3fd0c9':'#2b3250','stroke-width':2}))});
   svg.append(hub);
   S.forEach((k,j)=>{
-    const a=-Math.PI/2+j*2*Math.PI/S.length,x=C+R*Math.cos(a),y=C+R*Math.sin(a),r=S.length<2?50*U:Math.min(50*U,2*Math.PI*R/S.length*.42),cir=2*Math.PI*r,p=lvl(k)/100;
+    const a=-Math.PI/2+j*2*Math.PI/S.length,x=C+R*Math.cos(a),y=C+R*Math.sin(a),r=S.length<2?48*U:Math.min(48*U,2*Math.PI*R/S.length*.38),cir=2*Math.PI*r,p=lvl(k)/100;
     const g=el('g',{class:'node',tabindex:0,role:'button','aria-label':k.n+' مستوى '+lvl(k)});
     const go=()=>{sel=k.id;view=k.id;selSub=null;render()};
     g.addEventListener('click',go);
     g.addEventListener('keydown',e=>{if(e.key==='Enter')go()});
     g.append(el('circle',{class:'bd',cx:x,cy:y,r,fill:'#181c2c',stroke:k.id===sel?'#3fd0c9':'#2b3250','stroke-width':3}));
     g.append(el('circle',{cx:x,cy:y,r,fill:'none',stroke:'#e8c46a','stroke-width':6,'stroke-dasharray':(cir*p)+' '+cir,transform:`rotate(-90 ${x} ${y})`,'stroke-linecap':'round'}));
-    const t1=el('text',{x,y:y-2*U,'text-anchor':'middle','font-size':28*U*r/(50*U)});t1.textContent=k.i;
-    const t2=el('text',{x,y:y+30*U*r/(50*U),'text-anchor':'middle','font-size':16*U*r/(50*U),fill:'#e8c46a','font-weight':800});t2.textContent='Lv '+lvl(k);
-    const t3=el('text',{x,y:y+r+20*U,'text-anchor':'middle','font-size':17*U,fill:'#e9e6da'});t3.textContent=cut(k.n);
-    g.append(t1,t2,t3);
+    const t1=el('text',{x,y:y-2*U,'text-anchor':'middle','font-size':28*U*r/(48*U)});t1.textContent=k.i;
+    const t2=el('text',{x,y:y+28*U*r/(48*U),'text-anchor':'middle','font-size':16*U*r/(48*U),fill:'#e8c46a','font-weight':800});t2.textContent='Lv '+lvl(k);
+    g.append(t1,t2);
+    appendWrappedLabel(g,el,k.n,x,y+r+17*U,15*U,'#e9e6da',S.length>6?15:20);
     svg.append(g);
   });
   m.append(svg);
@@ -217,7 +255,8 @@ function renderMap(){
 
 function subEd(k){
   const x=selSub;
-  if(!x||!k.s.includes(x))return h('div',{class:'sub',style:'margin:10px 0'},'اضغط على أي دايرة في الخريطة لتعديل مستواها.');
+  if(!x||!k.s.includes(x))return h('div',{class:'sub',style:'margin:10px 0'},'اضغط على أي دايرة في الخريطة لتعديل مستواها أو كتابة ملاحظاتك.');
+  syncSub(x);
   const m=mx(x),c=cv(x);
   const num=h('input',{type:'number',min:'1',max:'50',value:m,style:'width:90px;flex:none','aria-label':'عدد المستويات'});
   num.addEventListener('change',()=>{
@@ -231,6 +270,15 @@ function subEd(k){
         h('b',{style:'min-width:56px;text-align:center;font-size:18px'},c+' / '+m),
         h('button',{class:'btn pri',onclick:()=>setV(k,x,c+1),'aria-label':'تزويد'},'+')
       );
+  const noteArea=h('textarea',{
+    class:'note-box',
+    placeholder:'اكتب ملاحظاتك، أوامر مهمة، شروط كل مستوى، أو أخطاء وقعت فيها أثناء التعلّم…',
+    'aria-label':'ملاحظات المهارة الفرعية'
+  },x.notes);
+  noteArea.addEventListener('input',()=>{
+    x.notes=noteArea.value;
+    save();
+  });
   const delBtn=h('button',{
     class:'btn del',
     onclick:()=>{
@@ -250,6 +298,8 @@ function subEd(k){
   return h('div',{class:'card',style:'margin:12px 0;background:#141829'},
     h('b',{style:'font-size:17px'},x.n),
     h('div',{style:'margin:10px 0'},ctl),
+    h('div',{class:'sub',style:'margin:8px 0 2px'},'ملاحظات التعلّم:'),
+    noteArea,
     h('div',{class:'row',style:'align-items:center'},
       h('span',{class:'sub',style:'margin:0'},'عدد المستويات (1 = بدون نظام مستويات):'),
       num,
@@ -270,7 +320,7 @@ function renderPanel(){
     const v=inp.value.trim();
     if(!v)return;
     const L=Math.max(1,Math.min(50,parseInt(lv.value,10)||1));
-    const ns={n:v,d:0,v:0,max:L};
+    const ns={n:v,d:0,v:0,max:L,notes:''};
     syncSub(ns);
     k.s.push(ns);
     selSub=ns;
@@ -280,7 +330,8 @@ function renderPanel(){
   inp.addEventListener('keydown',e=>{if(e.key==='Enter')addSub()});
   const subs=h('div',{class:'subs'},
     k.s.length?k.s.map(x=>{
-      const c=cv(x),mVal=mx(x),isDone=c>=mVal;
+      syncSub(x);
+      const c=cv(x),mVal=mx(x),isDone=c>=mVal,hasNote=Boolean(x.notes.trim());
       const label=mVal>1?`${x.n} (${c}/${mVal})`:x.n;
       return h('button',{
         class:'s'+(isDone?' on':''),
@@ -290,7 +341,11 @@ function renderPanel(){
           if(mVal===1)setV(k,x,isDone?0:1);
           else render();
         }
-      },h('span',{class:'ck'},isDone?'✓':''),label);
+      },
+        h('span',{class:'ck'},isDone?'✓':''),
+        label,
+        hasNote?h('span',{class:'badge',title:'تحتوي على ملاحظات'},'📝 ملاحظات'):''
+      );
     }):h('div',{class:'sub'},'مفيش مهارات فرعية لسه. أضف أول واحدة من تحت.')
   );
   p.append(h('div',{class:'card'},
