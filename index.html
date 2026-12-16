@@ -734,7 +734,7 @@ function renderMap(){
   S.forEach((k,j)=>{const a=-Math.PI/2+j*2*Math.PI/S.length,x=C+R*Math.cos(a),y=C+R*Math.sin(a);
   svg.append(el('line',{x1:C,y1:C,x2:x,y2:y,stroke:k.id===sel?'#3fd0c9':'#2b3250','stroke-width':2}))});
   svg.append(hub);
-  S.forEach((k,j)=>{
+S.forEach((k,j)=>{
     const a=-Math.PI/2+j*2*Math.PI/S.length,x=C+R*Math.cos(a),y=C+R*Math.sin(a),r=S.length<2?48*U:Math.min(48*U,2*Math.PI*R/S.length*.38),cir=2*Math.PI*r,p=lvl(k)/100;
     const g=el('g',{class:'node',tabindex:0,role:'button','aria-label':k.n+' '+t('lv')+' '+lvl(k)});
     const go=()=>{sel=k.id;view=k.id;selSub=null;render()};
