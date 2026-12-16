@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>خريطة المهارات</title>
+<meta name="claude:search" content="لعبة خريطة مهارات بشكل RPG. تبحث عن مهارة مثل برمجة المواقع أو الأمن السيبراني أو البوكسينج فتضاف على الخريطة، وكل مهارة لها مهارات فرعية تتعلمها فيرتفع مستوى المهارة الأساسية. شبيهة بشجرة المهارات في ألعاب الأدوار.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#10131f;--panel:#181c2c;--line:#2b3250;--tx:#e9e6da;--mut:#8b90a8;--gold:#e8c46a;--teal:#3fd0c9;--ember:#ff6b4a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Tajawal,Tahoma,sans-serif;min-height:100vh}
+.wrap{max-width:820px;margin:0 auto;padding:16px;padding-inline:max(16px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}
+h1{font-size:26px;margin:4px 0 2px;color:var(--gold)}
+.sub{color:var(--mut);margin:0 0 14px;font-size:14px}
+.search{position:relative}
+.search input{width:100%;padding:13px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--tx);font:inherit;font-size:16px}
+.search input:focus,button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.res{position:absolute;inset-inline:0;top:100%;margin-top:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;z-index:5;overflow:hidden;max-height:300px;overflow-y:auto}
+.res button{display:flex;gap:10px;align-items:center;width:100%;padding:11px 14px;background:none;border:0;border-bottom:1px solid var(--line);color:var(--tx);font:inherit;text-align:start;cursor:pointer}
+.res button:hover{background:#222842}
+.res small{color:var(--mut);margin-inline-start:auto}
+.stats{display:flex;gap:10px;margin:14px 0 6px}
+.stat{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.stat b{font-size:22px;color:var(--gold);display:block}
+.stat span{font-size:12px;color:var(--mut)}
+.map{background:radial-gradient(circle at 50% 50%,#1b2038,var(--bg) 70%);border:1px solid var(--line);border-radius:16px;margin-top:8px;overflow:hidden}
+svg{display:block;width:100%;height:auto;max-height:88vh;margin:0 auto}
+.node{cursor:pointer}
+.node:focus-visible circle.bd{stroke:var(--teal)}
+.empty{padding:40px 20px;text-align:center;color:var(--mut)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+.card h2{margin:0;font-size:21px}
+.bar{height:10px;background:#0c0e18;border-radius:6px;overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--gold));transition:width .4s}
+.subs{display:grid;gap:8px;margin:14px 0}
+.s{display:flex;gap:10px;align-items:center;padding:11px 13px;border-radius:10px;border:1px solid var(--line);background:#141829;color:var(--tx);font:inherit;font-size:15px;cursor:pointer;text-align:start;width:100%}
+.s .ck{width:22px;height:22px;border-radius:50%;border:2px solid var(--mut);flex:none;display:grid;place-items:center;font-size:13px}
+.s.on{border-color:var(--teal);background:#12262b}
+.s.on .ck{background:var(--teal);border-color:var(--teal);color:#06201f}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row input{flex:1;min-width:140px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0f1220;color:var(--tx);font:inherit}
+.btn{padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:#222842;color:var(--tx);font:inherit;cursor:pointer}
+.btn.pri{background:var(--gold);color:#241c05;border-color:var(--gold);font-weight:700}
+.btn.del{color:var(--ember)}
+.toast{position:fixed;inset-inline:0;bottom:calc(20px + env(safe-area-inset-bottom,0px));margin:auto;width:max-content;max-width:90%;background:var(--gold);color:#241c05;padding:10px 18px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .3s}
+.toast.show{opacity:1}
+@media (max-width:480px){.wrap{padding-block:12px}h1{font-size:22px}.sub{font-size:13px}.stats{gap:6px}.stat{padding:7px 8px}.stat b{font-size:19px}.stat span{font-size:11px}.card{padding:12px}.card h2{font-size:18px}.btn{padding:10px 12px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>خريطة مهاراتي</h1>
+  <p class="sub">أنشئ مهاراتك بنفسك، وضع لكل مهارة مهاراتها الصغيرة. كل مهارة صغيرة تتعلمها بترفع مستوى المهارة الأساسية.</p>
+  <div class="row">
+    <input id="ic" value="⭐" maxlength="4" aria-label="أيقونة المهارة" style="flex:none;min-width:0;width:64px;text-align:center;font-size:20px">
+    <input id="q" type="text" placeholder="اكتب اسم مهارة جديدة تبدأ تتعلمها…" maxlength="60" autocomplete="off" style="font-size:16px">
+    <button id="ab" class="btn pri">إضافة مهارة</button>
+    
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="tl">0</b><span>مجموع المستويات</span></div>
+    <div class="stat"><b id="ts">0</b><span>مهارات فرعية متعلمة</span></div>
+    <div class="stat"><b id="tn">0</b><span>مهارات على الخريطة</span></div>
+  </div>
+  <div class="map" id="map"></div>
+  <div id="panel"></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const CAT=[
+{id:'web',n:'برمجة المواقع',i:'💻',s:['HTML','CSS','JavaScript','Git وGitHub','React','Node.js','قواعد البيانات','النشر على الإنترنت']},
+{id:'cyber',n:'الأمن السيبراني',i:'🛡️',s:['أساسيات الشبكات','لينكس','التشفير','أمن تطبيقات الويب','اختبار الاختراق','تحليل البرمجيات الخبيثة','الاستجابة للحوادث']},
+{id:'box',n:'البوكسينج',i:'🥊',s:['الوقفة والتوازن','الجاب','الكروس','الهوك','الدفاع والتفادي','حركة القدمين','الكومبو','السبارينج']},
+{id:'ai',n:'الذكاء الاصطناعي',i:'🤖',s:['بايثون','الإحصاء','تعلم الآلة','الشبكات العصبية','معالجة اللغة','هندسة الأوامر']},
+{id:'design',n:'التصميم الجرافيكي',i:'🎨',s:['الألوان','الخطوط','التكوين','فوتوشوب','إليستريتور','الهوية البصرية']},
+{id:'en',n:'اللغة الإنجليزية',i:'🗣️',s:['المفردات','القواعد','الاستماع','المحادثة','الكتابة','النطق']},
+{id:'chess',n:'الشطرنج',i:'♟️',s:['حركة القطع','المات الأساسي','الافتتاحيات','التكتيكات','نهايات اللعب','التخطيط']},
+{id:'fit',n:'اللياقة البدنية',i:'🏋️',s:['تمارين وزن الجسم','القوة','التحمل','المرونة','التغذية','الاستشفاء']},
+{id:'speak',n:'الخطابة والتأثير',i:'🎤',s:['لغة الجسد','الصوت','بناء الرسالة','القصص','التعامل مع الرهبة']},
+{id:'karate',n:'الكاراتيه',i:'🥋',s:['الأوضاع','اللكمات','الركلات','الكاتا','القتال الحر','الدفاع']},
+{id:'jj',n:'الجوجيتسو البرازيلي',i:'🤼',s:['الحراسة','التثبيت','الإفلات','الخنق','الرمي','الانتقالات']},
+{id:'guitar',n:'العزف على الجيتار',i:'🎸',s:['الأوتار','الكوردات','الإيقاع','السلالم','الارتجال','قراءة التابات']}
+];
+let S=[],sel=null,view=null,selSub=null;
+try{S=JSON.parse(localStorage.getItem('skillmap')||'[]')}catch(e){S=[]}
+const save=()=>{try{localStorage.setItem('skillmap',JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+function h(t,a={},...k){const e=document.createElement(t);for(const x in a){x==='class'?e.className=a[x]:x.startsWith('on')?e.addEventListener(x.slice(2),a[x]):e.setAttribute(x,a[x])}k.flat().forEach(c=>e.append(c))
+return e}
+const mx=x=>x.max||1,cv=x=>x.v!==undefined?x.v:(x.d?1:0);
+const lvl=k=>{const t=k.s.reduce((a,x)=>a+mx(x),0);return t?Math.floor(k.s.reduce((a,x)=>a+cv(x),0)/t*100):0};
+function setV(k,x,v){const b=lvl(k);x.v=Math.max(0,Math.min(mx(x),v));x.d=x.v>=mx(x)?1:0;save();render();if(lvl(k)>b)toast('🎉 المستوى '+lvl(k)+' في '+k.n)}
+const done=k=>k.s.filter(x=>cv(x)>=mx(x)).length;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),1800)}
+function add(sk){if(S.find(x=>x.id===sk.id)){sel=sk.id;render();return}
+S.push({id:sk.id,n:sk.n,i:sk.i,s:sk.s.map(n=>({n,d:0}))});sel=sk.id;save();toast('اتضافت: '+sk.n);render()}
+const q=$('q'),ic=$('ic');
+function create(){const v=q.value.trim();if(!v)return;const id='c'+Date.now();add({id,n:v,i:ic.value.trim()||'⭐',s:[]});q.value='';view=id;render()}
+$('ab').addEventListener('click',create);q.addEventListener('keydown',e=>{if(e.key==='Enter')create()});
+function search(){const v=q.value.trim();res.replaceChildren();if(!v){res.hidden=true;return}
+const m=CAT.filter(c=>c.n.includes(v)||c.s.some(x=>x.includes(v)));
+m.forEach(c=>res.append(h('button',{onclick:()=>{add(c);q.value='';res.hidden=true}},c.i,c.n,h('small',{},S.find(x=>x.id===c.id)?'موجودة':c.s.length+' مهارات فرعية'))));
+res.append(h('button',{onclick:()=>{const id='c'+Date.now();add({id,n:v,i:'⭐',s:[]});q.value='';res.hidden=true}},'➕','أنشئ مهارة جديدة: '+v));
+res.hidden=false}
+
+
+function calcU(){const w=Math.min(600,$('map').clientWidth||600,innerHeight*.88);return Math.max(1,Math.min(1.35,600/Math.max(w,300)*.8))}
+function renderMap(){const m=$('map');m.replaceChildren();const U=calcU(),cut=s=>{const n=U>1.15?11:16;return s.length>n?s.slice(0,n-1)+'…':s};
+const V=S.find(x=>x.id===view);
+if(V){const NS='http://www.w3.org/2000/svg',el=(t,a={})=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+const svg=el('svg',{viewBox:'0 0 600 600',role:'img','aria-label':'خريطة '+V.n}),C=300,n=V.s.length,R=n?200:0,r1=Math.min(36*U,n>1?2*Math.PI*R/n*.4:99);
+const pos=j=>{const a=-Math.PI/2+j*2*Math.PI/n;return[C+R*Math.cos(a),C+R*Math.sin(a)]};
+V.s.forEach((x,j)=>{const[X,Y]=pos(j);svg.append(el('line',{x1:C,y1:C,x2:X,y2:Y,stroke:x.d?'#3fd0c9':'#2b3250','stroke-width':x.d?3:2}))});
+const hub=el('g',{class:'node',tabindex:0,role:'button','aria-label':'رجوع للخريطة الرئيسية'});
+const back=()=>{view=null;render()};hub.addEventListener('click',back);hub.addEventListener('keydown',e=>{if(e.key==='Enter')back()});
+hub.append(el('circle',{cx:C,cy:C,r:62*U,fill:'#1b2038',stroke:'#e8c46a','stroke-width':3}));
+const a1=el('text',{x:C,y:C-4*U,'text-anchor':'middle','font-size':34*U});a1.textContent=V.i;
+const a2=el('text',{x:C,y:C+30*U,'text-anchor':'middle','font-size':18*U,fill:'#e8c46a','font-weight':800});a2.textContent='Lv '+lvl(V);
+hub.append(a1,a2);
+V.s.forEach((x,j)=>{const[X,Y]=pos(j);
+const g=el('g',{class:'node',tabindex:0,role:'button','aria-pressed':x.d?'true':'false','aria-label':x.n});
+const tg=()=>{selSub=x;render();if(0)toast('🎉 ترقّيت إلى المستوى '+lvl(V)+' في '+V.n)};
+g.addEventListener('click',tg);g.addEventListener('keydown',e=>{if(e.key==='Enter')tg()});
+g.append(el('circle',{class:'bd',cx:X,cy:Y,r:r1,fill:x.d?'#12262b':'#181c2c',stroke:selSub===x?'#e8c46a':'#2b3250','stroke-width':4}));
+g.append(el('circle',{cx:X,cy:Y,r:r1,fill:'none',stroke:'#3fd0c9','stroke-width':5,'stroke-dasharray':(6.2832*r1*cv(x)/mx(x))+' '+(6.2832*r1+1),transform:`rotate(-90 ${X} ${Y})`,'stroke-linecap':'round'}));
+const t=el('text',{x:X,y:Y+8*U,'text-anchor':'middle','font-size':(mx(x)>1&&!x.d?19:26)*Math.min(U,r1/30),fill:x.d?'#3fd0c9':'#8b90a8'});t.textContent=x.d?'✓':mx(x)>1?cv(x)+'/'+mx(x):'○';
+const l=el('text',{x:X,y:Y+r1+20*U,'text-anchor':'middle','font-size':15*U,fill:x.d?'#e9e6da':'#8b90a8'});l.textContent=cut(x.n);
+g.append(t,l);svg.append(g)});
+svg.append(hub);
+if(!n){const e=el('text',{x:C,y:C+110,'text-anchor':'middle','font-size':16*U,fill:'#8b90a8'});e.textContent='أضف أول مهارة فرعية من تحت';svg.append(e)}
+m.append(svg);return}
+if(!S.length){m.append(h('div',{class:'empty'},'الخريطة فاضية. اكتب اسم مهارة فوق واضغط إضافة مهارة لتبدأ رحلتك.'));return}
+const NS='http://www.w3.org/2000/svg',el=(t,a={})=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+const svg=el('svg',{viewBox:'0 0 600 600',role:'img','aria-label':'خريطة المهارات'});
+const C=300,R=S.length===1?0:(U>1.15?190:205);
+svg.append(el('circle',{cx:C,cy:C,r:R||1,fill:'none',stroke:'#2b3250','stroke-dasharray':'3 6'}));
+const hub=el('g');hub.append(el('circle',{cx:C,cy:C,r:46*U,fill:'#1b2038',stroke:'#e8c46a','stroke-width':2}));
+const ht=el('text',{x:C,y:C+8*U,'text-anchor':'middle','font-size':26*U,fill:'#e8c46a','font-weight':800});ht.textContent='أنا';hub.append(ht);
+S.forEach((k,j)=>{const a=-Math.PI/2+j*2*Math.PI/S.length,x=C+R*Math.cos(a),y=C+R*Math.sin(a);
+svg.append(el('line',{x1:C,y1:C,x2:x,y2:y,stroke:k.id===sel?'#3fd0c9':'#2b3250','stroke-width':2}))});
+svg.append(hub);
+S.forEach((k,j)=>{const a=-Math.PI/2+j*2*Math.PI/S.length,x=C+R*Math.cos(a),y=C+R*Math.sin(a),r=S.length<2?50*U:Math.min(50*U,2*Math.PI*R/S.length*.42),cir=2*Math.PI*r,p=lvl(k)/100;
+const g=el('g',{class:'node',tabindex:0,role:'button','aria-label':k.n+' مستوى '+lvl(k)});
+const go=()=>{sel=k.id;view=k.id;render()};g.addEventListener('click',go);g.addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+g.append(el('circle',{class:'bd',cx:x,cy:y,r,fill:'#181c2c',stroke:k.id===sel?'#3fd0c9':'#2b3250','stroke-width':3}));
+g.append(el('circle',{cx:x,cy:y,r,fill:'none',stroke:'#e8c46a','stroke-width':6,'stroke-dasharray':(cir*p)+' '+cir,transform:`rotate(-90 ${x} ${y})`,'stroke-linecap':'round'}));
+const t1=el('text',{x,y:y-2*U,'text-anchor':'middle','font-size':28*U*r/(50*U)});t1.textContent=k.i;
+const t2=el('text',{x,y:y+30*U*r/(50*U),'text-anchor':'middle','font-size':16*U*r/(50*U),fill:'#e8c46a','font-weight':800});t2.textContent='Lv '+lvl(k);
+const t3=el('text',{x,y:y+r+20*U,'text-anchor':'middle','font-size':17*U,fill:'#e9e6da'});t3.textContent=cut(k.n);
+g.append(t1,t2,t3);svg.append(g)});
+m.append(svg)}
+function subEd(k){const x=selSub;if(!x||!k.s.includes(x))return h('div',{class:'sub',style:'margin:10px 0'},'اضغط على أي دايرة في الخريطة لتعديل مستواها.');
+const m=mx(x),c=cv(x);
+const num=h('input',{type:'number',min:'1',max:'50',value:m,style:'width:90px;flex:none','aria-label':'عدد المستويات'});
+num.addEventListener('change',()=>{x.max=Math.max(1,Math.min(50,parseInt(num.value)||1));setV(k,x,cv(x))});
+const ctl=m===1?h('button',{class:'btn pri',onclick:()=>setV(k,x,c?0:1)},c?'إلغاء التعلّم':'تعلّمتها ✓'):h('div',{class:'row',style:'align-items:center'},h('button',{class:'btn',onclick:()=>setV(k,x,c-1),'aria-label':'تقليل'},'−'),h('b',{style:'min-width:56px;text-align:center;font-size:18px'},c+' / '+m),h('button',{class:'btn pri',onclick:()=>setV(k,x,c+1),'aria-label':'تزويد'},'+'));
+return h('div',{class:'card',style:'margin:12px 0;background:#141829'},h('b',{style:'font-size:17px'},x.n),h('div',{style:'margin:10px 0'},ctl),h('div',{class:'row',style:'align-items:center'},h('span',{class:'sub',style:'margin:0'},'عدد المستويات (1 = بدون نظام مستويات):'),num,h('button',{class:'btn del',onclick:()=>{k.s=k.s.filter(y=>y!==x);selSub=null;save();render()}},'حذف')))}
+function renderPanel(){const p=$('panel');p.replaceChildren();const k=S.find(x=>x.id===view);if(!k)return;
+const pct=lvl(k);
+const inp=h('input',{placeholder:'أضف مهارة فرعية جديدة…',maxlength:'60'});
+const lv=h('input',{type:'number',min:'1',max:'50',placeholder:'عدد المستويات (فاضي = بدون)',style:'max-width:200px'});
+const addSub=()=>{const v=inp.value.trim();if(!v)return;const L=Math.max(1,Math.min(50,parseInt(lv.value)||1));const ns={n:v,d:0,v:0,max:L};k.s.push(ns);selSub=ns;save();render()};
+inp.addEventListener('keydown',e=>{if(e.key==='Enter')addSub()});
+const subs=h('div',{class:'subs'},k.s.length?k.s.map(x=>h('button',{class:'s'+(x.d?' on':''),'aria-pressed':x.d?'true':'false',onclick:()=>{const before=lvl(k);x.d=x.d?0:1;save();render();if(lvl(k)>before)toast('🎉 ترقّيت إلى المستوى '+lvl(k)+' في '+k.n)}},h('span',{class:'ck'},x.d?'✓':''),x.n)):h('div',{class:'sub'},'مفيش مهارات فرعية لسه. أضف أول واحدة من تحت.'));
+p.append(h('div',{class:'card'},
+h('button',{class:'btn',onclick:()=>{view=null;render()}},'→ رجوع للخريطة الرئيسية'),
+h('h2',{style:'margin-top:12px'},k.i+' '+k.n+' — المستوى '+lvl(k)+' من 100'),
+h('div',{class:'bar'},h('i',{style:'width:'+pct+'%'})),
+h('div',{class:'sub'},done(k)+' من '+k.s.length+' مهارات فرعية'),
+subEd(k),
+h('div',{class:'row'},inp,lv,h('button',{class:'btn pri',onclick:addSub},'إضافة'),h('button',{class:'btn del',onclick:()=>{if(k._c){S=S.filter(x=>x.id!==k.id);sel=null;view=null;save();render()}else{k._c=1;toast('اضغط مرة تانية للحذف');setTimeout(()=>delete k._c,2500)}}},'حذف المهارة'))))}
+function render(){$('tl').textContent=S.reduce((a,k)=>a+lvl(k),0);$('ts').textContent=S.reduce((a,k)=>a+done(k),0);$('tn').textContent=S.length;renderMap();renderPanel()}
+let rt,lu=calcU();addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{const u=calcU();if(u!==lu){lu=u;renderMap()}},150)});
+render();
+</script>
+</body>
+</html>
