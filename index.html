@@ -1,17 +1,19 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<title>خريطة المهارات</title>
+<title>Skill Map</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link href="[https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap](https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap)" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#10131f;--panel:#181c2c;--line:#2b3250;--tx:#e9e6da;--mut:#8b90a8;--gold:#e8c46a;--teal:#3fd0c9;--ember:#ff6b4a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
 *{box-sizing:inherit}
 body{margin:0;background:var(--bg);color:var(--tx);font-family:Tajawal,Tahoma,sans-serif;min-height:100vh}
 .wrap{max-width:820px;margin:0 auto;padding:16px;padding-inline:max(16px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}
+.top-bar{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
 h1{font-size:26px;margin:4px 0 2px;color:var(--gold)}
 .sub{color:var(--mut);margin:0 0 14px;font-size:14px}
+.lang-sel{padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--tx);font:inherit;font-size:14px;cursor:pointer}
 .stats{display:flex;gap:10px;margin:14px 0 6px}
 .stat{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
 .stat b{font-size:22px;color:var(--gold);display:block}
@@ -25,12 +27,6 @@ svg{display:block;width:100%;height:auto;max-height:88vh;margin:0 auto}
 .card h2{margin:0;font-size:21px}
 .bar{height:10px;background:#0c0e18;border-radius:6px;overflow:hidden;margin:10px 0 4px}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--gold));transition:width .4s}
-.subs{display:grid;gap:8px;margin:14px 0}
-.s{display:flex;gap:10px;align-items:center;padding:11px 13px;border-radius:10px;border:1px solid var(--line);background:#141829;color:var(--tx);font:inherit;font-size:15px;cursor:pointer;text-align:start;width:100%}
-.s .ck{width:22px;height:22px;border-radius:50%;border:2px solid var(--mut);flex:none;display:grid;place-items:center;font-size:13px}
-.s.on{border-color:var(--teal);background:#12262b}
-.s.on .ck{background:var(--teal);border-color:var(--teal);color:#06201f}
-.s .badge{margin-inline-start:auto;font-size:12px;color:var(--gold)}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .row input{flex:1;min-width:140px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0f1220;color:var(--tx);font:inherit}
 .notes-sec{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
@@ -48,7 +44,7 @@ svg{display:block;width:100%;height:auto;max-height:88vh;margin:0 auto}
 .md-pv code{background:#1b2038;color:var(--teal);padding:1px 6px;border-radius:6px;font-family:Consolas,monospace;font-size:13px}
 .md-pv pre{background:#141829;border:1px solid var(--line);border-radius:10px;padding:10px 12px;overflow-x:auto;margin:8px 0;direction:ltr;text-align:left}
 .md-pv pre code{background:none;padding:0;color:var(--tx)}
-.note-box:focus,input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.note-box:focus,input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 .btn{padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:#222842;color:var(--tx);font:inherit;cursor:pointer}
 .btn.pri{background:var(--gold);color:#241c05;border-color:var(--gold);font-weight:700}
 .btn.del{color:var(--ember)}
@@ -61,28 +57,444 @@ svg{display:block;width:100%;height:auto;max-height:88vh;margin:0 auto}
 </head>
 <body>
 <div class="wrap">
-  <h1>خريطة مهاراتي</h1>
-  <p class="sub">أنشئ مهاراتك بنفسك، وضع لكل مهارة مهاراتها الصغيرة وسجّل ملاحظاتك بـ Markdown أثناء التعلّم.</p>
+  <div class="top-bar">
+    <div>
+      <h1 id="t-title"></h1>
+      <p class="sub" id="t-sub"></p>
+    </div>
+    <select id="lang" class="lang-sel" aria-label="Language"></select>
+  </div>
   <div class="row">
-    <input id="ic" value="⭐" maxlength="4" aria-label="أيقونة المهارة" style="flex:none;min-width:0;width:64px;text-align:center;font-size:20px">
-    <input id="q" type="text" placeholder="اكتب اسم مهارة جديدة تبدأ تتعلمها…" maxlength="60" autocomplete="off" style="font-size:16px">
-    <button id="ab" class="btn pri">إضافة مهارة</button>
+    <input id="ic" value="⭐" maxlength="4" style="flex:none;min-width:0;width:64px;text-align:center;font-size:20px">
+    <input id="q" type="text" maxlength="60" autocomplete="off" style="font-size:16px">
+    <button id="ab" class="btn pri"></button>
   </div>
   <div class="stats">
-    <div class="stat"><b id="tl">0</b><span>مجموع المستويات</span></div>
-    <div class="stat"><b id="ts">0</b><span>مهارات فرعية مكتملة</span></div>
-    <div class="stat"><b id="tn">0</b><span>مهارات على الخريطة</span></div>
+    <div class="stat"><b id="tl">0</b><span id="t-s-lvl"></span></div>
+    <div class="stat"><b id="ts">0</b><span id="t-s-sub"></span></div>
+    <div class="stat"><b id="tn">0</b><span id="t-s-num"></span></div>
   </div>
   <div class="map" id="map"></div>
   <div id="panel"></div>
   <div class="io">
-    <button id="exp" class="btn">تصدير JSON</button>
-    <button id="imp" class="btn">استيراد JSON</button>
+    <button id="exp" class="btn"></button>
+    <button id="imp" class="btn"></button>
     <input id="impFile" type="file" accept="application/json,.json" hidden>
   </div>
 </div>
 <div class="toast" id="toast"></div>
 <script>
+const LANGS=[
+  {code:'en',label:'English',dir:'ltr'},
+  {code:'es',label:'Español',dir:'ltr'},
+  {code:'ar',label:'العربية',dir:'rtl'},
+  {code:'zh',label:'中文',dir:'ltr'},
+  {code:'ja',label:'日本語',dir:'ltr'},
+  {code:'ko',label:'한국어',dir:'ltr'},
+  {code:'de',label:'Deutsch',dir:'ltr'},
+  {code:'fr',label:'Français',dir:'ltr'}
+];
+
+const I18N={
+  en:{
+    docTitle:'Skill Map',
+    title:'My Skill Map',
+    sub:'Create your own skills, add sub-skills, and write Markdown notes as you learn.',
+    iconAria:'Skill icon',
+    langAria:'Language',
+    skillPh:'Enter a new skill name to start learning…',
+    addSkill:'Add Skill',
+    sLvl:'Total Levels',
+    sSub:'Completed Sub-skills',
+    sNum:'Skills on Map',
+    empty:'The map is empty. Type a skill name above and click Add Skill to start.',
+    me:'Me',
+    lv:'Lv',
+    backMain:'← Back to Main Map',
+    backMainAria:'Back to main map',
+    mapAria:'Skill map',
+    subMapAria:'Map of',
+    lvlOf:'— Level {0} of 100',
+    subDone:'{0} of {1} sub-skills completed',
+    addFirstSub:'Add the first sub-skill below',
+    pickCircle:'Click any circle on the map to edit its level.',
+    maxAria:'Number of levels',
+    unlearn:'Unmark Learned',
+    learned:'Mark Learned ✓',
+    decAria:'Decrease',
+    incAria:'Increase',
+    maxHint:'Number of levels (1 = no level system):',
+    del:'Delete',
+    delSubToast:'Sub-skill deleted',
+    confirmDel:'Click again to confirm deletion',
+    newSubPh:'Add a new sub-skill…',
+    newSubMaxPh:'Levels (empty = none)',
+    add:'Add',
+    delSkill:'Delete Skill',
+    notesTitle:'Sub-skill Notes & Guide — {0}',
+    editTab:'Edit (Markdown)',
+    previewTab:'Preview',
+    notePh:'Write notes in Markdown: # Heading, **bold**, - list item, `command` or ```code```…',
+    noNotes:'No notes written yet. Switch to "Edit (Markdown)" to write your guide.',
+    addedToast:'Added: {0}',
+    levelUpToast:'🎉 Level {0} in {1}',
+    exp:'Export JSON',
+    imp:'Import JSON',
+    expToast:'Backup exported',
+    impToast:'Data imported',
+    impErr:'Invalid JSON file'
+  },
+  es:{
+    docTitle:'Mapa de Habilidades',
+    title:'Mi Mapa de Habilidades',
+    sub:'Crea tus habilidades, añade subhabilidades y escribe notas en Markdown mientras aprendes.',
+    iconAria:'Icono de habilidad',
+    langAria:'Idioma',
+    skillPh:'Escribe el nombre de una nueva habilidad…',
+    addSkill:'Añadir Habilidad',
+    sLvl:'Niveles Totales',
+    sSub:'Subhabilidades Completadas',
+    sNum:'Habilidades en el Mapa',
+    empty:'El mapa está vacío. Escribe una habilidad arriba y pulsa Añadir Habilidad.',
+    me:'Yo',
+    lv:'Nv',
+    backMain:'← Volver al Mapa Principal',
+    backMainAria:'Volver al mapa principal',
+    mapAria:'Mapa de habilidades',
+    subMapAria:'Mapa de',
+    lvlOf:'— Nivel {0} de 100',
+    subDone:'{0} de {1} subhabilidades completadas',
+    addFirstSub:'Añade la primera subhabilidad abajo',
+    pickCircle:'Haz clic en cualquier círculo del mapa para editar su nivel.',
+    maxAria:'Número de niveles',
+    unlearn:'Quitar Completado',
+    learned:'Marcar Completado ✓',
+    decAria:'Disminuir',
+    incAria:'Aumentar',
+    maxHint:'Número de niveles (1 = sin niveles):',
+    del:'Eliminar',
+    delSubToast:'Subhabilidad eliminada',
+    confirmDel:'Pulsa de nuevo para confirmar',
+    newSubPh:'Añadir nueva subhabilidad…',
+    newSubMaxPh:'Niveles (vacío = 1)',
+    add:'Añadir',
+    delSkill:'Eliminar Habilidad',
+    notesTitle:'Notas y Guía — {0}',
+    editTab:'Editar (Markdown)',
+    previewTab:'Vista previa',
+    notePh:'Escribe en Markdown: # Título, **negrita**, - lista, `comando` o ```código```…',
+    noNotes:'Aún no hay notas. Cambia a "Editar (Markdown)" para escribir.',
+    addedToast:'Añadida: {0}',
+    levelUpToast:'🎉 Nivel {0} en {1}',
+    exp:'Exportar JSON',
+    imp:'Importar JSON',
+    expToast:'Respaldo exportado',
+    impToast:'Datos importados',
+    impErr:'Archivo JSON no válido'
+  },
+  ar:{
+    docTitle:'خريطة المهارات',
+    title:'خريطة مهاراتي',
+    sub:'أنشئ مهاراتك بنفسك، وضع لكل مهارة مهاراتها الصغيرة وسجّل ملاحظاتك بـ Markdown أثناء التعلّم.',
+    iconAria:'أيقونة المهارة',
+    langAria:'اللغة',
+    skillPh:'اكتب اسم مهارة جديدة تبدأ تتعلمها…',
+    addSkill:'إضافة مهارة',
+    sLvl:'مجموع المستويات',
+    sSub:'مهارات فرعية مكتملة',
+    sNum:'مهارات على الخريطة',
+    empty:'الخريطة فاضية. اكتب اسم مهارة فوق واضغط إضافة مهارة لتبدأ رحلتك.',
+    me:'أنا',
+    lv:'Lv',
+    backMain:'→ رجوع للخريطة الرئيسية',
+    backMainAria:'رجوع للخريطة الرئيسية',
+    mapAria:'خريطة المهارات',
+    subMapAria:'خريطة',
+    lvlOf:'— المستوى {0} من 100',
+    subDone:'{0} من {1} مهارات فرعية مكتملة',
+    addFirstSub:'أضف أول مهارة فرعية من تحت',
+    pickCircle:'اضغط على أي دايرة في الخريطة لتعديل مستواها.',
+    maxAria:'عدد المستويات',
+    unlearn:'إلغاء التعلّم',
+    learned:'تعلّمتها ✓',
+    decAria:'تقليل',
+    incAria:'تزويد',
+    maxHint:'عدد المستويات (1 = بدون نظام مستويات):',
+    del:'حذف',
+    delSubToast:'تم حذف المهارة الفرعية',
+    confirmDel:'اضغط مرة تانية لتأكيد الحذف',
+    newSubPh:'أضف مهارة فرعية جديدة…',
+    newSubMaxPh:'عدد المستويات (فاضي = بدون)',
+    add:'إضافة',
+    delSkill:'حذف المهارة',
+    notesTitle:'شرح وملاحظات المهارة الفرعية — {0}',
+    editTab:'تعديل (Markdown)',
+    previewTab:'معاينة',
+    notePh:'اكتب شرحك بـ Markdown: # عنوان، **مهم**، - نقطة، `أمر` أو ```كود```…',
+    noNotes:'لا توجد ملاحظات مكتوبة بعد. انتقل إلى "تعديل (Markdown)" لكتابة شرحك.',
+    addedToast:'اتضافت: {0}',
+    levelUpToast:'🎉 المستوى {0} في {1}',
+    exp:'تصدير JSON',
+    imp:'استيراد JSON',
+    expToast:'تم تصدير النسخة الاحتياطية',
+    impToast:'تم استيراد البيانات',
+    impErr:'ملف JSON غير صالح'
+  },
+  zh:{
+    docTitle:'技能图谱',
+    title:'我的技能图谱',
+    sub:'创建你的技能，添加子技能，并在学习时用 Markdown 记录笔记。',
+    iconAria:'技能图标',
+    langAria:'语言',
+    skillPh:'输入要开始学习的新技能名称…',
+    addSkill:'添加技能',
+    sLvl:'总等级',
+    sSub:'已完成子技能',
+    sNum:'图谱技能数',
+    empty:'图谱为空。在上方输入技能名称并点击“添加技能”开始。',
+    me:'我',
+    lv:'Lv',
+    backMain:'← 返回主图谱',
+    backMainAria:'返回主图谱',
+    mapAria:'技能图谱',
+    subMapAria:'图谱',
+    lvlOf:'— 等级 {0} / 100',
+    subDone:'已完成 {0} / {1} 个子技能',
+    addFirstSub:'在下方添加第一个子技能',
+    pickCircle:'点击图谱中的任意圆圈以调整等级。',
+    maxAria:'等级数量',
+    unlearn:'取消已掌握',
+    learned:'标记已掌握 ✓',
+    decAria:'减少',
+    incAria:'增加',
+    maxHint:'等级数量（1 = 无等级制）：',
+    del:'删除',
+    delSubToast:'已删除子技能',
+    confirmDel:'再次点击以确认删除',
+    newSubPh:'添加新子技能…',
+    newSubMaxPh:'等级数（留空 = 1）',
+    add:'添加',
+    delSkill:'删除技能',
+    notesTitle:'子技能笔记与说明 — {0}',
+    editTab:'编辑 (Markdown)',
+    previewTab:'预览',
+    notePh:'使用 Markdown 编写：# 标题、**加粗**、- 列表、`命令` 或 ```代码```…',
+    noNotes:'暂无笔记。切换到“编辑 (Markdown)”开始记录。',
+    addedToast:'已添加：{0}',
+    levelUpToast:'🎉 {1} 达到等级 {0}',
+    exp:'导出 JSON',
+    imp:'导入 JSON',
+    expToast:'已导出备份',
+    impToast:'已导入数据',
+    impErr:'JSON 文件无效'
+  },
+  ja:{
+    docTitle:'スキルマップ',
+    title:'マイスキルマップ',
+    sub:'スキルを作成してサブスキルを追加し、学習中に Markdown でメモを残せます。',
+    iconAria:'スキルアイコン',
+    langAria:'言語',
+    skillPh:'学び始める新しいスキル名を入力…',
+    addSkill:'スキルを追加',
+    sLvl:'合計レベル',
+    sSub:'完了したサブスキル',
+    sNum:'マップ上のスキル数',
+    empty:'マップが空です。上からスキル名を入力して「スキルを追加」を押してください。',
+    me:'自分',
+    lv:'Lv',
+    backMain:'← メインマップへ戻る',
+    backMainAria:'メインマップへ戻る',
+    mapAria:'スキルマップ',
+    subMapAria:'マップ',
+    lvlOf:'— レベル {0} / 100',
+    subDone:'{1} 件中 {0} 件のサブスキル完了',
+    addFirstSub:'下から最初のサブスキルを追加してください',
+    pickCircle:'マップ上の円をクリックしてレベルを編集します。',
+    maxAria:'レベル数',
+    unlearn:'未習得に戻す',
+    learned:'習得済みにする ✓',
+    decAria:'減らす',
+    incAria:'増やす',
+    maxHint:'レベル数（1 = 段階なし）：',
+    del:'削除',
+    delSubToast:'サブスキルを削除しました',
+    confirmDel:'もう一度押して削除を確定',
+    newSubPh:'新しいサブスキルを追加…',
+    newSubMaxPh:'レベル数（空欄 = 1）',
+    add:'追加',
+    delSkill:'スキルを削除',
+    notesTitle:'サブスキルメモ・解説 — {0}',
+    editTab:'編集 (Markdown)',
+    previewTab:'プレビュー',
+    notePh:'Markdown で記述：# 見出し、**強調**、- リスト、`コマンド` や ```コード```…',
+    noNotes:'メモはまだありません。「編集 (Markdown)」に切り替えて記入してください。',
+    addedToast:'追加しました：{0}',
+    levelUpToast:'🎉 {1} がレベル {0} に到達',
+    exp:'JSONを書き出す',
+    imp:'JSONを読み込む',
+    expToast:'バックアップを書き出しました',
+    impToast:'データを読み込みました',
+    impErr:'無効な JSON ファイルです'
+  },
+  ko:{
+    docTitle:'스킬 맵',
+    title:'내 스킬 맵',
+    sub:'스킬을 만들고 하위 스킬을 추가하며 학습 내용을 Markdown 노트로 기록하세요.',
+    iconAria:'스킬 아이콘',
+    langAria:'언어',
+    skillPh:'새로 배울 스킬 이름을 입력하세요…',
+    addSkill:'스킬 추가',
+    sLvl:'총 레벨',
+    sSub:'완료한 하위 스킬',
+    sNum:'맵의 스킬 수',
+    empty:'맵이 비어 있습니다. 위에 스킬 이름을 입력하고 스킬 추가를 누르세요.',
+    me:'나',
+    lv:'Lv',
+    backMain:'← 메인 맵으로 돌아가기',
+    backMainAria:'메인 맵으로 돌아가기',
+    mapAria:'스킬 맵',
+    subMapAria:'맵',
+    lvlOf:'— 레벨 {0} / 100',
+    subDone:'하위 스킬 {1}개 중 {0}개 완료',
+    addFirstSub:'아래에서 첫 하위 스킬을 추가하세요',
+    pickCircle:'맵의 원을 눌러 레벨을 수정하세요.',
+    maxAria:'레벨 수',
+    unlearn:'완료 해제',
+    learned:'완료 표시 ✓',
+    decAria:'감소',
+    incAria:'증가',
+    maxHint:'레벨 수 (1 = 단일 단계):',
+    del:'삭제',
+    delSubToast:'하위 스킬이 삭제되었습니다',
+    confirmDel:'삭제를 확인하려면 한 번 더 누르세요',
+    newSubPh:'새 하위 스킬 추가…',
+    newSubMaxPh:'레벨 수 (비우면 1)',
+    add:'추가',
+    delSkill:'스킬 삭제',
+    notesTitle:'하위 스킬 노트 및 설명 — {0}',
+    editTab:'편집 (Markdown)',
+    previewTab:'미리보기',
+    notePh:'Markdown 작성: # 제목, **굵게**, - 목록, `명령어` 또는 ```코드```…',
+    noNotes:'작성된 노트가 없습니다. "편집 (Markdown)"에서 작성해 보세요.',
+    addedToast:'추가됨: {0}',
+    levelUpToast:'🎉 {1} 레벨 {0} 달성',
+    exp:'JSON 내보내기',
+    imp:'JSON 가져오기',
+    expToast:'백업을 내보냈습니다',
+    impToast:'데이터를 가져왔습니다',
+    impErr:'올바르지 않은 JSON 파일입니다'
+  },
+  de:{
+    docTitle:'Skill-Karte',
+    title:'Meine Skill-Karte',
+    sub:'Lege eigene Skills an, füge Teil-Skills hinzu und schreibe Markdown-Notizen beim Lernen.',
+    iconAria:'Skill-Symbol',
+    langAria:'Sprache',
+    skillPh:'Namen eines neuen Skills eingeben…',
+    addSkill:'Skill hinzufügen',
+    sLvl:'Level gesamt',
+    sSub:'Abgeschlossene Teil-Skills',
+    sNum:'Skills auf der Karte',
+    empty:'Die Karte ist leer. Gib oben einen Skill ein und klicke auf Skill hinzufügen.',
+    me:'Ich',
+    lv:'Lv',
+    backMain:'← Zurück zur Hauptkarte',
+    backMainAria:'Zurück zur Hauptkarte',
+    mapAria:'Skill-Karte',
+    subMapAria:'Karte von',
+    lvlOf:'— Level {0} von 100',
+    subDone:'{0} von {1} Teil-Skills abgeschlossen',
+    addFirstSub:'Füge unten den ersten Teil-Skill hinzu',
+    pickCircle:'Klicke auf einen Kreis auf der Karte, um das Level zu ändern.',
+    maxAria:'Anzahl der Level',
+    unlearn:'Als offen markieren',
+    learned:'Als gelernt markieren ✓',
+    decAria:'Verringern',
+    incAria:'Erhöhen',
+    maxHint:'Anzahl der Level (1 = ohne Stufen):',
+    del:'Löschen',
+    delSubToast:'Teil-Skill gelöscht',
+    confirmDel:'Erneut klicken zum Bestätigen',
+    newSubPh:'Neuen Teil-Skill hinzufügen…',
+    newSubMaxPh:'Level (leer = 1)',
+    add:'Hinzufügen',
+    delSkill:'Skill löschen',
+    notesTitle:'Notizen & Erklärung — {0}',
+    editTab:'Bearbeiten (Markdown)',
+    previewTab:'Vorschau',
+    notePh:'Markdown schreiben: # Überschrift, **fett**, - Liste, `Befehl` oder ```Code```…',
+    noNotes:'Noch keine Notizen vorhanden. Wechsle zu „Bearbeiten (Markdown)“.',
+    addedToast:'Hinzugefügt: {0}',
+    levelUpToast:'🎉 Level {0} in {1}',
+    exp:'JSON exportieren',
+    imp:'JSON importieren',
+    expToast:'Backup exportiert',
+    impToast:'Daten importiert',
+    impErr:'Ungültige JSON-Datei'
+  },
+  fr:{
+    docTitle:'Carte de Compétences',
+    title:'Ma Carte de Compétences',
+    sub:'Créez vos compétences, ajoutez des sous-compétences et rédigez des notes Markdown.',
+    iconAria:'Icône de compétence',
+    langAria:'Langue',
+    skillPh:'Entrez le nom d’une nouvelle compétence…',
+    addSkill:'Ajouter une Compétence',
+    sLvl:'Niveaux Totaux',
+    sSub:'Sous-compétences Terminées',
+    sNum:'Compétences sur la Carte',
+    empty:'La carte est vide. Saisissez une compétence ci-dessus et cliquez sur Ajouter une Compétence.',
+    me:'Moi',
+    lv:'Nv',
+    backMain:'← Retour à la Carte Principale',
+    backMainAria:'Retour à la carte principale',
+    mapAria:'Carte de compétences',
+    subMapAria:'Carte de',
+    lvlOf:'— Niveau {0} sur 100',
+    subDone:'{0} sur {1} sous-compétences terminées',
+    addFirstSub:'Ajoutez la première sous-compétence ci-dessous',
+    pickCircle:'Cliquez sur un cercle de la carte pour modifier son niveau.',
+    maxAria:'Nombre de niveaux',
+    unlearn:'Annuler l’acquis',
+    learned:'Marquer acquis ✓',
+    decAria:'Diminuer',
+    incAria:'Augmenter',
+    maxHint:'Nombre de niveaux (1 = sans niveaux) :',
+    del:'Supprimer',
+    delSubToast:'Sous-compétence supprimée',
+    confirmDel:'Cliquez à nouveau pour confirmer',
+    newSubPh:'Ajouter une sous-compétence…',
+    newSubMaxPh:'Niveaux (vide = 1)',
+    add:'Ajouter',
+    delSkill:'Supprimer la Compétence',
+    notesTitle:'Notes et Explication — {0}',
+    editTab:'Éditer (Markdown)',
+    previewTab:'Aperçu',
+    notePh:'Écrire en Markdown : # Titre, **gras**, - liste, `commande` ou ```code```…',
+    noNotes:'Aucune note pour l’instant. Passez sur « Éditer (Markdown) » pour écrire.',
+    addedToast:'Ajoutée : {0}',
+    levelUpToast:'🎉 Niveau {0} dans {1}',
+    exp:'Exporter JSON',
+    imp:'Importer JSON',
+    expToast:'Sauvegarde exportée',
+    impToast:'Données importées',
+    impErr:'Fichier JSON invalide'
+  }
+};
+
+let lang='en';
+try{
+  const savedLang=localStorage.getItem('skillmap_lang');
+  if(savedLang&&I18N[savedLang])lang=savedLang;
+}catch(e){}
+
+const t=(key,...args)=>{
+  const dict=I18N[lang]||I18N.en;
+  let str=dict[key]!==undefined?dict[key]:(I18N.en[key]||'');
+  args.forEach((val,idx)=>{str=str.replace('{'+idx+'}',val)});
+  return str;
+};
+
 let S=[],sel=null,view=null,selSub=null,noteMode='edit';
 const mx=x=>Math.max(1,parseInt(x.max,10)||1);
 function cv(x){
@@ -129,14 +541,14 @@ function setV(k,x,v){
   x.d=x.v>=x.max?1:0;
   save();
   render();
-  if(lvl(k)>b)toast('🎉 المستوى '+lvl(k)+' في '+k.n);
+  if(lvl(k)>b)toast(t('levelUpToast',lvl(k),k.n));
 }
 function toast(m){
-  const t=$('toast');
-  t.textContent=m;
-  t.classList.add('show');
+  const el=$('toast');
+  el.textContent=m;
+  el.classList.add('show');
   clearTimeout(toast.t);
-  toast.t=setTimeout(()=>t.classList.remove('show'),1800);
+  toast.t=setTimeout(()=>el.classList.remove('show'),1800);
 }
 function add(sk){
   if(S.find(x=>x.id===sk.id)){sel=sk.id;render();return}
@@ -145,10 +557,40 @@ function add(sk){
   S.push(item);
   sel=item.id;
   save();
-  toast('اتضافت: '+item.n);
+  toast(t('addedToast',item.n));
   render();
 }
-const q=$('q'),ic=$('ic');
+const q=$('q'),ic=$('ic'),langSel=$('lang');
+
+function initLangMenu(){
+  langSel.replaceChildren();
+  LANGS.forEach(item=>{
+    const opt=h('option',{value:item.code},item.label);
+    if(item.code===lang)opt.selected=true;
+    langSel.append(opt);
+  });
+  langSel.addEventListener('change',()=>{
+    lang=I18N[langSel.value]?langSel.value:'en';
+    try{localStorage.setItem('skillmap_lang',lang)}catch(e){}
+    applyLangChrome();
+    render();
+  });
+}
+
+function applyLangChrome(){
+  const meta=LANGS.find(x=>x.code===lang)||LANGS[0];
+  document.documentElement.lang=meta.code;
+  document.documentElement.dir=meta.dir;
+  document.title=t('docTitle');
+  $('t-title').textContent=t('title');$('t-sub').textContent=t('sub');
+  ic.setAttribute('aria-label',t('iconAria'));
+  langSel.setAttribute('aria-label',t('langAria'));
+  q.placeholder=t('skillPh');
+  $('ab').textContent=t('addSkill');$('t-s-lvl').textContent=t('sLvl');
+  $('t-s-sub').textContent=t('sSub');$('t-s-num').textContent=t('sNum');
+  $('exp').textContent=t('exp');$('imp').textContent=t('imp');
+}
+
 function create(){
   const v=q.value.trim();
   if(!v)return;
@@ -172,7 +614,7 @@ function inlineMd(s){
   return out;
 }
 function renderMd(raw){
-  if(!raw||!raw.trim())return '<p class="sub" style="margin:0">لا توجد ملاحظات مكتوبة بعد. انتقل إلى "تعديل" لكتابة شرحك بـ Markdown.</p>';
+  if(!raw||!raw.trim())return '<p class="sub" style="margin:0">'+escHtml(t('noNotes'))+'</p>';
   const blocks=raw.replace(/\r\n?/g,'\n').split('\n');
   let html='',inCode=false,codeLines=[],inList=false;
   const closeList=()=>{if(inList){html+='</ul>';inList=false}};
@@ -227,9 +669,9 @@ function appendWrappedLabel(parent,elFn,text,x,y,fontSize,fill,maxChars=18){
   const lines=wrapLines(text,maxChars);
   const lineH=fontSize*1.22;
   lines.forEach((line,idx)=>{
-    const t=elFn('text',{x,y:y+idx*lineH,'text-anchor':'middle','font-size':fontSize,fill});
-    t.textContent=line;
-    parent.append(t);
+    const el=elFn('text',{x,y:y+idx*lineH,'text-anchor':'middle','font-size':fontSize,fill});
+    el.textContent=line;
+    parent.append(el);
   });
 }
 
@@ -244,20 +686,20 @@ function renderMap(){
   const U=calcU();
   const V=S.find(x=>x.id===view);
   if(V){
-    const NS='http://www.w3.org/2000/svg',el=(t,a={})=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
-    const svg=el('svg',{viewBox:'0 0 600 600',role:'img','aria-label':'خريطة '+V.n}),C=300,n=V.s.length,R=n?185:0,r1=Math.min(34*U,n>1?2*Math.PI*R/n*.36:99);
+    const NS='[http://www.w3.org/2000/svg',el=(tag,a=](http://www.w3.org/2000/svg',el=(tag,a=){})=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);return e};
+    const svg=el('svg',{viewBox:'0 0 600 600',role:'img','aria-label':t('subMapAria')+' '+V.n}),C=300,n=V.s.length,R=n?185:0,r1=Math.min(34*U,n>1?2*Math.PI*R/n*.36:99);
     const pos=j=>{const a=-Math.PI/2+j*2*Math.PI/n;return[C+R*Math.cos(a),C+R*Math.sin(a)]};
     V.s.forEach((x,j)=>{
       const[X,Y]=pos(j),c=cv(x),mVal=mx(x),isDone=c>=mVal;
       svg.append(el('line',{x1:C,y1:C,x2:X,y2:Y,stroke:isDone?'#3fd0c9':'#2b3250','stroke-width':isDone?3:2}));
     });
-    const hub=el('g',{class:'node',tabindex:0,role:'button','aria-label':'رجوع للخريطة الرئيسية'});
+    const hub=el('g',{class:'node',tabindex:0,role:'button','aria-label':t('backMainAria')});
     const back=()=>{view=null;selSub=null;render()};
     hub.addEventListener('click',back);
     hub.addEventListener('keydown',e=>{if(e.key==='Enter')back()});
     hub.append(el('circle',{cx:C,cy:C,r:56*U,fill:'#1b2038',stroke:'#e8c46a','stroke-width':3}));
     const a1=el('text',{x:C,y:C-4*U,'text-anchor':'middle','font-size':32*U});a1.textContent=V.i;
-    const a2=el('text',{x:C,y:C+26*U,'text-anchor':'middle','font-size':17*U,fill:'#e8c46a','font-weight':800});a2.textContent='Lv '+lvl(V);
+    const a2=el('text',{x:C,y:C+26*U,'text-anchor':'middle','font-size':17*U,fill:'#e8c46a','font-weight':800});a2.textContent=t('lv')+' '+lvl(V);
     hub.append(a1,a2);
     V.s.forEach((x,j)=>{
       const[X,Y]=pos(j),c=cv(x),mVal=mx(x),isDone=c>=mVal,hasNote=Boolean((x.notes||'').trim());
@@ -267,37 +709,37 @@ function renderMap(){
       g.addEventListener('keydown',e=>{if(e.key==='Enter')tg()});
       g.append(el('circle',{class:'bd',cx:X,cy:Y,r:r1,fill:isDone?'#12262b':'#181c2c',stroke:selSub===x?'#e8c46a':'#2b3250','stroke-width':4}));
       g.append(el('circle',{cx:X,cy:Y,r:r1,fill:'none',stroke:'#3fd0c9','stroke-width':5,'stroke-dasharray':(6.2832*r1*c/mVal)+' '+(6.2832*r1+1),transform:`rotate(-90 ${X} ${Y})`,'stroke-linecap':'round'}));
-      const t=el('text',{x:X,y:Y+7*U,'text-anchor':'middle','font-size':(mVal>1&&!isDone?18:24)*Math.min(U,r1/30),fill:isDone?'#3fd0c9':'#8b90a8'});
-      t.textContent=isDone?'✓':mVal>1?c+'/'+mVal:'○';
-      g.append(t);
+      const txt=el('text',{x:X,y:Y+7*U,'text-anchor':'middle','font-size':(mVal>1&&!isDone?18:24)*Math.min(U,r1/30),fill:isDone?'#3fd0c9':'#8b90a8'});
+      txt.textContent=isDone?'✓':mVal>1?c+'/'+mVal:'○';
+      g.append(txt);
       appendWrappedLabel(g,el,(hasNote?'📝 ':'')+x.n,X,Y+r1+16*U,13.5*U,isDone?'#e9e6da':'#8b90a8',n>6?15:20);
       svg.append(g);
     });
     svg.append(hub);
-    if(!n){const e=el('text',{x:C,y:C+110,'text-anchor':'middle','font-size':16*U,fill:'#8b90a8'});e.textContent='أضف أول مهارة فرعية من تحت';svg.append(e)}
+    if(!n){const e=el('text',{x:C,y:C+110,'text-anchor':'middle','font-size':16*U,fill:'#8b90a8'});e.textContent=t('addFirstSub');svg.append(e)}
     m.append(svg);
     return;
   }
-  if(!S.length){m.append(h('div',{class:'empty'},'الخريطة فاضية. اكتب اسم مهارة فوق واضغط إضافة مهارة لتبدأ رحلتك.'));return}
-  const NS='http://www.w3.org/2000/svg',el=(t,a={})=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
-  const svg=el('svg',{viewBox:'0 0 600 600',role:'img','aria-label':'خريطة المهارات'});
+  if(!S.length){m.append(h('div',{class:'empty'},t('empty')));return}
+  const NS='[http://www.w3.org/2000/svg',el=(tag,a=](http://www.w3.org/2000/svg',el=(tag,a=){})=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);return e};
+  const svg=el('svg',{viewBox:'0 0 600 600',role:'img','aria-label':t('mapAria')});
   const C=300,R=S.length===1?0:(U>1.15?180:195);
   svg.append(el('circle',{cx:C,cy:C,r:R||1,fill:'none',stroke:'#2b3250','stroke-dasharray':'3 6'}));
   const hub=el('g');hub.append(el('circle',{cx:C,cy:C,r:46*U,fill:'#1b2038',stroke:'#e8c46a','stroke-width':2}));
-  const ht=el('text',{x:C,y:C+8*U,'text-anchor':'middle','font-size':26*U,fill:'#e8c46a','font-weight':800});ht.textContent='أنا';hub.append(ht);
+  const ht=el('text',{x:C,y:C+8*U,'text-anchor':'middle','font-size':26*U,fill:'#e8c46a','font-weight':800});ht.textContent=t('me');hub.append(ht);
   S.forEach((k,j)=>{const a=-Math.PI/2+j*2*Math.PI/S.length,x=C+R*Math.cos(a),y=C+R*Math.sin(a);
   svg.append(el('line',{x1:C,y1:C,x2:x,y2:y,stroke:k.id===sel?'#3fd0c9':'#2b3250','stroke-width':2}))});
   svg.append(hub);
   S.forEach((k,j)=>{
     const a=-Math.PI/2+j*2*Math.PI/S.length,x=C+R*Math.cos(a),y=C+R*Math.sin(a),r=S.length<2?48*U:Math.min(48*U,2*Math.PI*R/S.length*.38),cir=2*Math.PI*r,p=lvl(k)/100;
-    const g=el('g',{class:'node',tabindex:0,role:'button','aria-label':k.n+' مستوى '+lvl(k)});
+    const g=el('g',{class:'node',tabindex:0,role:'button','aria-label':k.n+' '+t('lv')+' '+lvl(k)});
     const go=()=>{sel=k.id;view=k.id;selSub=null;render()};
     g.addEventListener('click',go);
     g.addEventListener('keydown',e=>{if(e.key==='Enter')go()});
     g.append(el('circle',{class:'bd',cx:x,cy:y,r,fill:'#181c2c',stroke:k.id===sel?'#3fd0c9':'#2b3250','stroke-width':3}));
     g.append(el('circle',{cx:x,cy:y,r,fill:'none',stroke:'#e8c46a','stroke-width':6,'stroke-dasharray':(cir*p)+' '+cir,transform:`rotate(-90 ${x} ${y})`,'stroke-linecap':'round'}));
     const t1=el('text',{x,y:y-2*U,'text-anchor':'middle','font-size':28*U*r/(48*U)});t1.textContent=k.i;
-    const t2=el('text',{x,y:y+28*U*r/(48*U),'text-anchor':'middle','font-size':16*U*r/(48*U),fill:'#e8c46a','font-weight':800});t2.textContent='Lv '+lvl(k);
+    const t2=el('text',{x,y:y+28*U*r/(48*U),'text-anchor':'middle','font-size':16*U*r/(48*U),fill:'#e8c46a','font-weight':800});t2.textContent=t('lv')+' '+lvl(k);
     g.append(t1,t2);
     appendWrappedLabel(g,el,k.n,x,y+r+17*U,15*U,'#e9e6da',S.length>6?15:20);
     svg.append(g);
@@ -307,20 +749,20 @@ function renderMap(){
 
 function subEd(k){
   const x=selSub;
-  if(!x||!k.s.includes(x))return h('div',{class:'sub',style:'margin:10px 0'},'اضغط على أي دايرة في الخريطة لتعديل مستواها.');
+  if(!x||!k.s.includes(x))return h('div',{class:'sub',style:'margin:10px 0'},t('pickCircle'));
   syncSub(x);
   const m=mx(x),c=cv(x);
-  const num=h('input',{type:'number',min:'1',max:'50',value:m,style:'width:90px;flex:none','aria-label':'عدد المستويات'});
+  const num=h('input',{type:'number',min:'1',max:'50',value:m,style:'width:90px;flex:none','aria-label':t('maxAria')});
   num.addEventListener('change',()=>{
     x.max=Math.max(1,Math.min(50,parseInt(num.value,10)||1));
     setV(k,x,cv(x));
   });
   const ctl=m===1
-    ?h('button',{class:'btn pri',onclick:()=>setV(k,x,c?0:1)},c?'إلغاء التعلّم':'تعلّمتها ✓')
+    ?h('button',{class:'btn pri',onclick:()=>setV(k,x,c?0:1)},c?t('unlearn'):t('learned'))
     :h('div',{class:'row',style:'align-items:center'},
-        h('button',{class:'btn',onclick:()=>setV(k,x,c-1),'aria-label':'تقليل'},'−'),
+        h('button',{class:'btn',onclick:()=>setV(k,x,c-1),'aria-label':t('decAria')},'−'),
         h('b',{style:'min-width:56px;text-align:center;font-size:18px'},c+' / '+m),
-        h('button',{class:'btn pri',onclick:()=>setV(k,x,c+1),'aria-label':'تزويد'},'+')
+        h('button',{class:'btn pri',onclick:()=>setV(k,x,c+1),'aria-label':t('incAria')},'+')
       );
   const delBtn=h('button',{
     class:'btn del',
@@ -329,20 +771,20 @@ function subEd(k){
         k.s=k.s.filter(y=>y!==x);
         selSub=null;
         save();
-        toast('تم حذف المهارة الفرعية');
+        toast(t('delSubToast'));
         render();
       }else{
         x._c=1;
-        toast('اضغط مرة تانية لتأكيد الحذف');
+        toast(t('confirmDel'));
         setTimeout(()=>delete x._c,2500);
       }
     }
-  },'حذف');
+  },t('del'));
   return h('div',{class:'card',style:'margin:12px 0;background:#141829'},
     h('b',{style:'font-size:17px'},x.n),
     h('div',{style:'margin:10px 0'},ctl),
     h('div',{class:'row',style:'align-items:center'},
-      h('span',{class:'sub',style:'margin:0'},'عدد المستويات (1 = بدون نظام مستويات):'),
+      h('span',{class:'sub',style:'margin:0'},t('maxHint')),
       num,
       delBtn
     )
@@ -357,12 +799,12 @@ function bottomNotes(k){
     type:'button',
     class:'tab'+(noteMode==='edit'?' act':''),
     onclick:()=>{noteMode='edit';render();}
-  },'تعديل (Markdown)');
+  },t('editTab'));
   const pvTab=h('button',{
     type:'button',
     class:'tab'+(noteMode==='preview'?' act':''),
     onclick:()=>{noteMode='preview';render();}
-  },'معاينة');
+  },t('previewTab'));
 
   let bodyEl;
   if(noteMode==='preview'){
@@ -372,8 +814,8 @@ function bottomNotes(k){
   }else{
     const noteArea=h('textarea',{
       class:'note-box',
-      placeholder:'اكتب شرحك بـ Markdown: # عنوان، **مهم**، - نقطة، `أمر` أو ```كود```…',
-      'aria-label':'محرر Markdown للمهارة الفرعية'
+      placeholder:t('notePh'),
+      'aria-label':t('notesTitle',x.n)
     },x.notes);
     noteArea.addEventListener('input',()=>{
       x.notes=noteArea.value;
@@ -384,7 +826,7 @@ function bottomNotes(k){
 
   return h('div',{class:'notes-sec'},
     h('div',{class:'notes-hd'},
-      h('span',{class:'sub',style:'margin:0'},'شرح وملاحظات المهارة الفرعية — '+x.n),
+      h('span',{class:'sub',style:'margin:0'},t('notesTitle',x.n)),
       h('div',{class:'tabs'},editTab,pvTab)
     ),
     bodyEl
@@ -397,8 +839,8 @@ function renderPanel(){
   const k=S.find(x=>x.id===view);
   if(!k)return;
   const pct=lvl(k);
-  const inp=h('input',{placeholder:'أضف مهارة فرعية جديدة…',maxlength:'60'});
-  const lv=h('input',{type:'number',min:'1',max:'50',placeholder:'عدد المستويات (فاضي = بدون)',style:'max-width:200px'});
+  const inp=h('input',{placeholder:t('newSubPh'),maxlength:'60'});
+  const lv=h('input',{type:'number',min:'1',max:'50',placeholder:t('newSubMaxPh'),style:'max-width:200px'});
   const addSub=()=>{
     const v=inp.value.trim();
     if(!v)return;
@@ -413,15 +855,15 @@ function renderPanel(){
   inp.addEventListener('keydown',e=>{if(e.key==='Enter')addSub()});
   const notesBlock=bottomNotes(k);
   p.append(h('div',{class:'card'},
-    h('button',{class:'btn',onclick:()=>{view=null;selSub=null;render()}},'→ رجوع للخريطة الرئيسية'),
-    h('h2',{style:'margin-top:12px'},k.i+' '+k.n+' — المستوى '+pct+' من 100'),
+    h('button',{class:'btn',onclick:()=>{view=null;selSub=null;render()}},t('backMain')),
+    h('h2',{style:'margin-top:12px'},k.i+' '+k.n+' '+t('lvlOf',pct)),
     h('div',{class:'bar'},h('i',{style:'width:'+pct+'%'})),
-    h('div',{class:'sub'},done(k)+' من '+k.s.length+' مهارات فرعية مكتملة'),
+    h('div',{class:'sub'},t('subDone',done(k),k.s.length)),
     subEd(k),
     h('div',{class:'row'},
       inp,
       lv,
-      h('button',{class:'btn pri',onclick:addSub},'إضافة'),
+      h('button',{class:'btn pri',onclick:addSub},t('add')),
       h('button',{
         class:'btn del',
         onclick:()=>{
@@ -432,11 +874,11 @@ function renderPanel(){
             render();
           }else{
             k._c=1;
-            toast('اضغط مرة تانية للحذف');
+            toast(t('confirmDel'));
             setTimeout(()=>delete k._c,2500);
           }
         }
-      },'حذف المهارة')
+      },t('delSkill'))
     ),
     notesBlock||''
   ));
@@ -450,7 +892,7 @@ $('exp').addEventListener('click',()=>{
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
-  toast('تم تصدير النسخة الاحتياطية');
+  toast(t('expToast'));
 });
 
 $('imp').addEventListener('click',()=>$('impFile').click());
@@ -467,9 +909,9 @@ $('impFile').addEventListener('change',e=>{
       sel=null;view=null;selSub=null;
       save();
       render();
-      toast('تم استيراد البيانات');
+      toast(t('impToast'));
     }catch(err){
-      toast('ملف JSON غير صالح');
+      toast(t('impErr'));
     }
     e.target.value='';
   };
@@ -488,6 +930,8 @@ addEventListener('resize',()=>{
   clearTimeout(rt);
   rt=setTimeout(()=>{const u=calcU();if(u!==lu){lu=u;renderMap()}},150);
 });
+initLangMenu();
+applyLangChrome();
 render();
 </script>
 </body>
