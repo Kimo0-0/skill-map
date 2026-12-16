@@ -519,19 +519,19 @@ try{S=JSON.parse(localStorage.getItem('skillmap')||'[]')}catch(e){S=[]}
 normState();
 const save=()=>{try{localStorage.setItem('skillmap',JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
-function h(t,a={},...k){
-  const e=document.createElement(t);
+function h(tagName,a={},...k){
+  const el=document.createElement(tagName);
   for(const x in a){
-    if(x==='class')e.className=a[x];
-    else if(x.startsWith('on'))e.addEventListener(x.slice(2),a[x]);
-    else e.setAttribute(x,a[x]);
+    if(x==='class')el.className=a[x];
+    else if(x.startsWith('on'))el.addEventListener(x.slice(2),a[x]);
+    else el.setAttribute(x,a[x]);
   }
-  k.flat().forEach(c=>e.append(c));
-  return e;
+  k.flat().forEach(c=>el.append(c));
+  return el;
 }
 const lvl=k=>{
-  const t=k.s.reduce((a,x)=>a+mx(x),0);
-  return t?Math.floor(k.s.reduce((a,x)=>a+cv(x),0)/t*100):0;
+  const tot=k.s.reduce((acc,x)=>acc+mx(x),0);
+  return tot?Math.floor(k.s.reduce((acc,x)=>acc+cv(x),0)/tot*100):0;
 };
 const done=k=>k.s.filter(x=>cv(x)>=mx(x)).length;
 function setV(k,x,v){
@@ -919,8 +919,8 @@ $('impFile').addEventListener('change',e=>{
 });
 
 function render(){
-  $('tl').textContent=S.reduce((a,k)=>a+lvl(k),0);
-  $('ts').textContent=S.reduce((a,k)=>a+done(k),0);
+  $('tl').textContent=S.reduce((acc,k)=>acc+lvl(k),0);
+  $('ts').textContent=S.reduce((acc,k)=>acc+done(k),0);
   $('tn').textContent=S.length;
   renderMap();
   renderPanel();
