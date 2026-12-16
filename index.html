@@ -721,7 +721,7 @@ function renderMap(){
     return;
   }
   if(!S.length){m.append(h('div',{class:'empty'},t('empty')));return}
-  const NS='[http://www.w3.org/2000/svg',el=(tag,a=](http://www.w3.org/2000/svg',el=(tag,a=){})=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);return e};
+  const NS='http://www.w3.org/2000/svg',el=(tag,a='http://www.w3.org/2000/svg',el=(tag,a=){})=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);return e};
   const svg=el('svg',{viewBox:'0 0 600 600',role:'img','aria-label':t('mapAria')});
   const C=300,R=S.length===1?0:(U>1.15?180:195);
   svg.append(el('circle',{cx:C,cy:C,r:R||1,fill:'none',stroke:'#2b3250','stroke-dasharray':'3 6'}));
